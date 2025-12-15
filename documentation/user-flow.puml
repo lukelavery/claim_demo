@@ -1,0 +1,201 @@
+@startuml Employment Tribunal User Flow
+
+!define DECISION_COLOR #FFE6CC
+!define PROCESS_COLOR #DAE8FC
+!define ENDPOINT_COLOR #D5E8D4
+!define AI_COLOR #E1D5E7
+
+title Employment Tribunal AI System - User Flow
+
+start
+
+:User Accesses Dashboard;
+note right
+  View all claims with
+  case summaries and status
+end note
+
+:Click "New Claim" Button;
+
+partition "Claim Creation" {
+  :Upload ET1 Claim Form;
+  note right
+    Drag & drop or
+    file picker
+  end note
+  
+  :Show Upload Progress Toast;
+  
+  :AI Analyzes ET1 Document;
+  note right: <color:#9673A6>**AI Processing**</color>
+  
+  if (Analysis Successful?) then (yes)
+    :Extract Case Details\n(parties, dates, case type);
+    :Display Confidence Score;
+    :Create New Claim;
+  else (no)
+    :Show Error Message;
+    stop
+  endif
+}
+
+:Navigate to Claim Detail Page;
+
+partition "Document Management" {
+  repeat
+    :View Documents Tab;
+    
+    if (Upload More Documents?) then (yes)
+      :Select Document Type\n(evidence/correspondence/contract);
+      
+      :Upload Document(s);
+      note right
+        Multiple files supported
+        Shows uploading toast
+      end note
+      
+      :AI Analyzes Document;
+      note right: <color:#9673A6>**AI Processing**</color>
+      
+      :Extract Metadata\n(date, suggested name, summary);
+      
+      :Store in Vector Database;
+      note right
+        ChromaDB embeddings
+        for semantic search
+      end note
+      
+      :Show Success Toast;
+      
+    else (no)
+    endif
+    
+  repeat while (More Documents to Upload?) is (yes)
+  -> no;
+}
+
+partition "Chronology Review" {
+  :Navigate to Chronology Tab;
+  
+  :View Auto-Generated Timeline;
+  note right: <color:#9673A6>**AI Extraction**</color>
+  
+  if (Filter by Importance?) then (yes)
+    :Select Importance Level\n(1-5 scale);
+    :Display Filtered Events;
+  else (no)
+    :Show All Events;
+  endif
+  
+  :Review Timeline\n(incidents, meetings, complaints);
+  
+  :Identify Key Dates\nand Timeline Gaps;
+}
+
+partition "Case Review" {
+  :Navigate to Details Tab;
+  
+  :Review AI-Extracted Information;
+  note right
+    Client name, claimant name
+    Case type, tribunal office
+    Settlement estimate
+    Key facts & relevant laws
+  end note
+  
+  if (Information Correct?) then (no)
+    :Manually Edit Details;
+    :Save Changes;
+  else (yes)
+  endif
+}
+
+partition "Document Generation" {
+  :Navigate to Generate Tab;
+  
+  repeat
+    if (Which Document?) then (ET3 Response)
+      :Click "Generate ET3";
+      :Show Generating Toast;
+      
+      :AI Generates Response Form;
+      note right: <color:#9673A6>**AI Generation**</color>
+      
+    elseif (Grounds of Resistance) then
+      :Click "Generate Grounds";
+      :Show Generating Toast;
+      
+      :AI Generates Defense Document;
+      note right: <color:#9673A6>**AI Generation**</color>
+      
+    else (Court Bundle)
+      :Click "Generate Bundle";
+      :Show Generating Toast;
+      
+      :Organize Documents by Section;
+      :Sort Chronologically;
+      :Generate Table of Contents;
+      :Add Page Numbers & Dividers;
+      :Create Professional PDF;
+      note right
+        Sections: A, B, C
+        Automatic organization
+      end note
+    endif
+    
+    :Show Generated Toast;
+    :Open Document in New Tab;
+    
+    :Review Generated Document;
+    
+    if (Document Acceptable?) then (no)
+      :Edit Case Details;
+      :Regenerate Document;
+    else (yes)
+    endif
+    
+  repeat while (Generate More Documents?) is (yes)
+  -> no;
+}
+
+if (Download Documents?) then (yes)
+  :Click Download Link;
+  :Get Signed URL;
+  note right
+    Firebase Storage
+    2-hour expiration
+  end note
+  :Download to Local System;
+else (no)
+endif
+
+if (Delete Documents?) then (yes)
+  :Click Delete Button;
+  :Confirm Deletion;
+  :Remove from Storage & Database;
+  :Update Chronology if Needed;
+else (no)
+endif
+
+if (Semantic Search?) then (yes)
+  :Enter Search Query;
+  :Query ChromaDB Vectors;
+  note right: <color:#9673A6>**Vector Search**</color>
+  :Display Relevant Passages;
+  :Navigate to Source Documents;
+else (no)
+endif
+
+:Case Preparation Complete;
+
+stop
+
+legend right
+  |= Color |= Meaning |
+  | <back:PROCESS_COLOR>   </back> | User Action |
+  | <back:AI_COLOR>   </back> | AI Processing |
+  | <back:ENDPOINT_COLOR>   </back> | Completion |
+  | <back:DECISION_COLOR>   </back> | Decision Point |
+endlegend
+
+@enduml

@@ -1,0 +1,127 @@
+@startuml Employment Tribunal ERD
+
+!define PRIMARY_KEY(x) <b><color:#b8861b><&key></color> x</b>
+!define FOREIGN_KEY(x) <color:#aaaaaa><&key></color> x
+!define COLUMN(x) <color:#efefef><&media-record></color> x
+!define TABLE(x) entity x << (T, white) >>
+
+' Entities
+entity "claims" as claims {
+  PRIMARY_KEY(id): INTEGER
+  --
+  COLUMN(case_id): VARCHAR(100) <<unique,index>>
+  COLUMN(client_name): VARCHAR(255)
+  COLUMN(claimant_name): VARCHAR(255)
+  COLUMN(case_type): VARCHAR(100)
+  COLUMN(case_summary): TEXT
+  COLUMN(settlement_estimate): VARCHAR(100)
+  --
+  **Tribunal Information**
+  COLUMN(tribunal_office): VARCHAR(255)
+  COLUMN(case_number): VARCHAR(100)
+  COLUMN(date_received): DATE
+  COLUMN(filed_date): TIMESTAMP WITH TIME ZONE
+  --
+  **AI Analysis**
+  COLUMN(ai_confidence): FLOAT
+  COLUMN(ai_confidence_display): VARCHAR(20)
+  COLUMN(documents_count): INTEGER
+  COLUMN(documents_analyzed): JSONB
+  COLUMN(key_facts): JSONB
+  COLUMN(relevant_laws): JSONB
+  --
+  COLUMN(status): VARCHAR(50)
+  COLUMN(created_at): TIMESTAMP WITH TIME ZONE
+  COLUMN(updated_at): TIMESTAMP WITH TIME ZONE
+}
+
+entity "documents" as documents {
+  PRIMARY_KEY(id): INTEGER
+  --
+  COLUMN(file_id): VARCHAR(100) <<unique,index>>
+  FOREIGN_KEY(case_id): VARCHAR(100) <<index>>
+  --
+  **File Information**
+  COLUMN(name): VARCHAR(255)
+  COLUMN(storage_path): VARCHAR(500)
+  COLUMN(size): BIGINT
+  COLUMN(content_type): VARCHAR(100)
+  --
+  **Categorization**
+  COLUMN(document_type): VARCHAR(100) = 'general'
+  COLUMN(document_category): VARCHAR(100)
+  COLUMN(processing_status): VARCHAR(50) = 'uploaded'
+  --
+  **AI Metadata**
+  COLUMN(ai_suggested_name): VARCHAR(255)
+  COLUMN(ai_extracted_date): VARCHAR(100)
+  COLUMN(ai_summary): TEXT
+  COLUMN(ai_confidence_score): FLOAT
+  COLUMN(ai_processed_at): TIMESTAMP WITH TIME ZONE
+  --
+  **Business Context**
+  COLUMN(client_name): VARCHAR(255)
+  COLUMN(claimant_name): VARCHAR(255)
+  --
+  **Court Bundle**
+  COLUMN(bundle_section): VARCHAR(10)
+  COLUMN(bundle_order): INTEGER
+  COLUMN(bundle_date): VARCHAR(100)
+  COLUMN(bundle_name): VARCHAR(255)
+  --
+  COLUMN(created_at): TIMESTAMP WITH TIME ZONE
+  COLUMN(updated_at): TIMESTAMP WITH TIME ZONE
+}
+
+entity "chronology_events" as chronology_events {
+  PRIMARY_KEY(id): INTEGER
+  --
+  FOREIGN_KEY(case_id): VARCHAR(255) <<index>>
+  FOREIGN_KEY(document_id): INTEGER <<nullable>>
+  --
+  **Event Details**
+  COLUMN(event_date): DATE <<index>>
+  COLUMN(event_type): VARCHAR(50) <<index>>
+  COLUMN(title): VARCHAR(255)
+  COLUMN(description): TEXT
+  --
+  **Event Metadata**
+  COLUMN(importance): INTEGER <<1-5,index>>
+  COLUMN(confidence): FLOAT <<0-1>>
+  COLUMN(participants): VARCHAR[]
+  COLUMN(location): VARCHAR(255)
+  COLUMN(source_document): VARCHAR(255)
+  --
+  COLUMN(created_at): TIMESTAMP WITH TIME ZONE
+  COLUMN(updated_at): TIMESTAMP WITH TIME ZONE
+}
+
+' Relationships
+claims ||--o{ documents : "has many"
+claims ||--o{ chronology_events : "has many"
+documents ||--o{ chronology_events : "source of"
+
+' Notes
+note right of claims
+  **Claims Table**
+  Central entity tracking Employment Tribunal cases.
+  AI analysis fields store extracted insights as JSON.
+  Documents_analyzed tracks processing progress.
+end note
+
+note right of documents
+  **Documents Table**
+  Stores uploaded case files with AI processing.
+  Bundle fields organize docs for court submission.
+  No direct FK to claims (uses case_id string).
+end note
+
+note bottom of chronology_events
+  **Chronology Events Table**
+  Timeline events extracted from documents via AI.
+  LLM-based extraction with confidence scoring.
+  Participants stored as PostgreSQL array.
+  Importance constraint: CHECK (1 <= importance <= 5)
+end note
+
+@enduml

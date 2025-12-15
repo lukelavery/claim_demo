@@ -1,0 +1,27 @@
+{
+    "name": "my-app-frontend",
+    "version": "0.1.0",
+    "private": true,
+    "scripts": {
+        "dev": "next dev",
+        "build": "next build",
+        "start": "next start",
+        "lint": "next lint"
+    },
+    "dependencies": {
+        "@types/node": "20.9.0",
+        "@types/react": "18.2.37",
+        "@types/react-dom": "18.2.15",
+        "@types/uuid": "^10.0.0",
+        "firebase": "^12.4.0",
+        "next": "14.0.3",
+        "react": "18.2.0",
+        "react-dom": "18.2.0",
+        "typescript": "5.2.2",
+        "uuid": "^13.0.0"
+    },
+    "devDependencies": {
+        "eslint": "8.53.0",
+        "eslint-config-next": "14.0.3"
+    }
+}

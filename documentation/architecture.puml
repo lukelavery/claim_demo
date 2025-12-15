@@ -1,0 +1,143 @@
+@startuml Employment Tribunal AI System - Architecture
+!define RECTANGLE class
+
+skinparam componentStyle rectangle
+skinparam linetype ortho
+skinparam backgroundColor #FEFEFE
+skinparam component {
+    BackgroundColor<<frontend>> #E1F5FE
+    BackgroundColor<<backend>> #FFF3E0
+    BackgroundColor<<storage>> #F3E5F5
+    BackgroundColor<<ai>> #E8F5E9
+    BackgroundColor<<database>> #FFE0B2
+    BorderColor #424242
+    FontSize 12
+}
+
+title Employment Tribunal AI System - Component Architecture
+
+package "Frontend (Next.js/React)" <<frontend>> {
+    component [Dashboard\n(Claims List)] as Dashboard
+    component [Claim Detail Page] as ClaimPage
+    component [Details Tab] as DetailsTab
+    component [Documents Tab] as DocsTab
+    component [Chronology Tab] as ChronoTab
+    component [Generate Tab] as GenTab
+    component [Create Claim Modal] as CreateModal
+    component [API Client\n(TypeScript)] as APIClient
+}
+
+package "Backend API (FastAPI/Python)" <<backend>> {
+    component [Main Application\n(FastAPI)] as MainApp
+    
+    package "API Routes" {
+        component [Claims API] as ClaimsAPI
+        component [Documents API] as DocsAPI
+        component [Analysis API] as AnalysisAPI
+        component [Chronology API] as ChronoAPI
+        component [Vectors API] as VectorsAPI
+    }
+    
+    package "Services Layer" {
+        component [Document Service] as DocService
+        component [OpenAI Analysis\nService] as AIService
+        component [Chronology\nExtraction Service] as ChronoService
+        component [Court Bundle\nService] as BundleService
+        component [Document Generator\nService] as GenService
+        component [Chroma Service\n(Vector DB)] as ChromaService
+        component [Document Processing\nService] as ProcessService
+    }
+    
+    package "Data Models" {
+        component [SQLAlchemy Models] as Models
+        component [Pydantic Schemas] as Schemas
+    }
+}
+
+package "External Services" <<ai>> {
+    cloud [OpenAI API\n(GPT-4)] as OpenAI
+    database [ChromaDB\n(Vector Store)] as ChromaDB #LightGreen
+}
+
+package "Storage Layer" <<storage>> {
+    cloud [Firebase Storage\n(Primary)] as Firebase
+    cloud [AWS S3\n(Fallback)] as S3
+}
+
+package "Data Layer" <<database>> {
+    database [PostgreSQL\nDatabase] as PostgresDB
+}
+
+' Frontend to API Client
+Dashboard --> APIClient : "HTTP Requests"
+CreateModal --> APIClient : "HTTP Requests"
+ClaimPage --> APIClient : "HTTP Requests"
+DetailsTab -[hidden]- DocsTab
+DocsTab -[hidden]- ChronoTab
+ChronoTab -[hidden]- GenTab
+
+' API Client to Backend Routes
+APIClient --> MainApp : "REST API\n(JSON)"
+
+' Main App to API Routes
+MainApp --> ClaimsAPI
+MainApp --> DocsAPI
+MainApp --> AnalysisAPI
+MainApp --> ChronoAPI
+MainApp --> VectorsAPI
+
+' API Routes to Services
+ClaimsAPI --> DocService
+ClaimsAPI --> AIService
+ClaimsAPI --> Models
+
+DocsAPI --> DocService
+DocsAPI --> BundleService
+DocsAPI --> GenService
+DocsAPI --> ProcessService
+
+AnalysisAPI --> AIService
+AnalysisAPI --> DocService
+
+ChronoAPI --> ChronoService
+ChronoAPI --> Models
+
+VectorsAPI --> ChromaService
+
+' Services to External Services
+AIService --> OpenAI : "API Calls\n(Document Analysis)"
+ChronoService --> OpenAI : "API Calls\n(Event Extraction)"
+ChromaService --> ChromaDB : "Vector Operations\n(Embeddings)"
+
+' Services to Storage
+DocService --> Firebase : "Primary Storage\n(Upload/Download)"
+DocService --> S3 : "Fallback Storage"
+BundleService --> Firebase : "PDF Storage"
+GenService --> Firebase : "Generated Docs"
+
+' Services to Database
+DocService --> PostgresDB : "SQL Queries\n(CRUD)"
+ChronoService --> PostgresDB : "Event Storage"
+Models --> PostgresDB : "ORM Mapping"
+
+' Service Dependencies
+BundleService --> DocService : "Fetch Documents"
+BundleService --> ProcessService : "PDF Processing"
+GenService --> DocService : "Store Generated"
+AIService --> ChromaService : "Store Embeddings"
+ChronoService --> ChromaService : "Search Context"
+
+' Schemas and Models
+ClaimsAPI --> Schemas : "Validation"
+DocsAPI --> Schemas : "Validation"
+Schemas -[hidden]- Models
+
+legend right
+  |<#E1F5FE> Frontend |
+  |<#FFF3E0> Backend API |
+  |<#E8F5E9> AI Services |
+  |<#F3E5F5> Storage |
+  |<#FFE0B2> Database |
+endlegend
+
+@enduml
