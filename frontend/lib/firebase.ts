@@ -7,13 +7,18 @@ import { getAnalytics } from 'firebase/analytics';
 // Your web app's Firebase configuration - loaded from environment variables
 const firebaseConfig = {
     apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
-    authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || "crimson-demo.firebaseapp.com",
-    projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "crimson-demo",
-    storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || "crimson-demo.firebasestorage.app",
-    messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || "490348754507",
-    appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID || "1:490348754507:web:6c375b1c94306251b7ffce",
-    measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID || "G-SY65WGYEQK"
+    authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
+    projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+    storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
+    messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
+    appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
+    measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID
 };
+
+// Validate required configuration
+if (!firebaseConfig.apiKey || !firebaseConfig.projectId) {
+    throw new Error('Missing required Firebase configuration. Please check your .env.local file.');
+}
 
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
