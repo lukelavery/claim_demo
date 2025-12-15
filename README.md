@@ -2,6 +2,9 @@
 
 An AI-powered case management system for UK Employment Tribunal claims. Built with FastAPI (Python) backend and Next.js (TypeScript) frontend, featuring document analysis, chronology extraction, and automated court bundle generation.
 
+## Demo
+[View Demo](https://youtu.be/DkqyzXuYUzA)
+
 ## Project Structure
 
 ```
